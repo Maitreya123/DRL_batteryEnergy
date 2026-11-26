@@ -95,8 +95,10 @@ def main() -> None:
     ax_s = fig.add_subplot(gs[1, 0], sharex=ax_p)
     ax_g = fig.add_subplot(gs[1, 1])
     ax_c = fig.add_subplot(gs[2, 0], sharex=ax_p)
-    ax_info = fig.add_subplot(gs[2, 1])
+    ax_info = fig.add_subplot(gs[0, 1])  # end-of-day result, next to the price panel
     ax_info.axis("off")
+    ax_key = fig.add_subplot(gs[2, 1])  # legend for the cost panel
+    ax_key.axis("off")
     fig.suptitle(f"One test day, replayed: {date:%A, %B %-d, 2018}", fontsize=16, fontweight="bold", color=INK,
                  x=0.07, ha="left")
     clock = fig.text(0.97, 0.935, "", ha="right", fontsize=15, color=INK, family="monospace")
@@ -143,8 +145,8 @@ def main() -> None:
     ax_c.set_xlabel("Hour of day (local standard time)")
     ax_c.set_title("Electricity cost so far today, household + battery (below 0 = net income)", loc="left")
     ax_c.set_xticks(range(0, 25, 3))
-    ax_c.legend(loc="lower left", frameon=False, fontsize=10, ncol=4)
-    info = ax_info.text(0.08, 1.05, "", va="top", fontsize=11, color=INK, linespacing=1.35, family="monospace")
+    ax_key.legend(*ax_c.get_legend_handles_labels(), loc="center left", frameon=False, fontsize=11)
+    info = ax_info.text(0.08, 1.0, "", va="top", fontsize=11, color=INK, linespacing=1.35, family="monospace")
 
     def draw(i: int):
         t = hours[: i + 1]
@@ -166,8 +168,8 @@ def main() -> None:
             saved_ppo, saved_orc = cum["none"][-1] - cum["ppo"][-1], cum["none"][-1] - cum["orc"][-1]
             saved_thr = cum["none"][-1] - cum["thr"][-1]
             share = f"{100 * saved_ppo / saved_orc:.0f}%" if saved_orc > 1e-6 else "n/a"
-            info.set_text(f"Saved vs.\nno battery\n\nPPO    ${saved_ppo:5.2f}\nRule   ${saved_thr:5.2f}\n"
-                          f"Oracle ${saved_orc:5.2f}\n\nPPO: {share}\nof oracle")
+            info.set_text(f"Saved today\nPPO    ${saved_ppo:5.2f}\nRule   ${saved_thr:5.2f}\n"
+                          f"Oracle ${saved_orc:5.2f}\nPPO = {share}\nof oracle")
         return []
 
     frames = list(range(STEPS_PER_DAY + 1)) + [STEPS_PER_DAY] * int(args.hold * args.fps)
