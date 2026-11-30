@@ -93,6 +93,22 @@ scripts/
   price_correlation.py how well day-ahead prices predict real-time prices on ordinary days
 ```
 
+## Quick run
+
+With [uv](https://docs.astral.sh/uv/) installed, one script does everything: installs Python 3.11 and the pinned
+dependencies, downloads and processes the data, scores the baselines, trains short PPO and PPO-Lag runs and prints
+the test-year results.
+
+```bash
+git clone https://github.com/Maitreya123/DRL_batteryEnergy.git && cd DRL_batteryEnergy
+./run.sh          # quick demo, about 5-10 minutes on CPU
+./run.sh full     # the report's main configuration (3M steps per agent, one seed)
+./run.sh test     # unit tests
+```
+
+The quick demo trains for 300k steps instead of 3M, so its numbers are below the report's (on our machine: PPO
+72% of the oracle, PPO-Lag 70% at 0.71 cycles/day, rule 56%). The commands below run each step by hand.
+
 ## Reproducing
 
 Requires Python 3.11 and [uv](https://docs.astral.sh/uv/). Training is faster on CPU than GPU for these small
